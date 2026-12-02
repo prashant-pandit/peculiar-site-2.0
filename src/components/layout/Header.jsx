@@ -65,7 +65,7 @@ export default function Header() {
             className="w-[175px] md:w-[210px]"
           />
         </a>
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-5 xl:gap-8 lg:flex">
           {navLinks.map(([item, href]) => (
             <a
               key={item}
@@ -79,13 +79,13 @@ export default function Header() {
         </div>
         <a
           href="#booking"
-          className="btn-primary hidden md:inline-flex"
+          className="btn-primary hidden lg:inline-flex"
           onClick={() => setActiveHref("#booking")}
         >
           Book Now
         </a>
         <button
-          className="icon-button md:hidden"
+          className="icon-button lg:hidden"
           aria-label="Open menu"
           onClick={() => setOpen((value) => !value)}
         >
@@ -93,7 +93,7 @@ export default function Header() {
         </button>
       </div>
       {open && (
-        <div className="border-t border-outline-variant/20 px-margin-mobile pb-5 md:hidden">
+        <div className="border-t border-outline-variant/20 px-margin-mobile pb-5 lg:hidden">
           <div className="flex flex-col gap-4 pt-4">
             {navLinks.map(([item, href]) => (
               <a

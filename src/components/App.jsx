@@ -7,6 +7,7 @@ import {
   HeroSection,
   IntroSection,
   MediaSection,
+  MusicSection,
   PartnersSection,
   ReleasesSection,
   StatsSection,
@@ -25,6 +26,7 @@ export default function App() {
         <PartnersSection />
         <WaveformDivider />
         <IntroSection />
+        <MusicSection />
         <MediaSection />
         <ReleasesSection />
         <WaveformDivider />
