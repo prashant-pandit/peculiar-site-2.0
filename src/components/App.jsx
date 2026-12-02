@@ -26,9 +26,9 @@ export default function App() {
         <PartnersSection />
         <WaveformDivider />
         <IntroSection />
+        <MusicSection />
         <MediaSection />
         <ReleasesSection />
-        <MusicSection />
         <WaveformDivider />
         <ExperiencesSection />
         <BookingSection />

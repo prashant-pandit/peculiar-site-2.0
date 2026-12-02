@@ -30,6 +30,17 @@ export default {
       boxShadow: {
         purple: "0 0 18px rgba(191, 0, 255, 0.45)",
       },
+      keyframes: {
+        eq: {
+          from: { height: "3px" },
+          to: { height: "11px" },
+        },
+      },
+      animation: {
+        "eq-1": "eq 0.7s ease-in-out infinite alternate",
+        "eq-2": "eq 0.5s ease-in-out 0.15s infinite alternate",
+        "eq-3": "eq 0.8s ease-in-out 0.3s infinite alternate",
+      },
     },
   },
   plugins: [],

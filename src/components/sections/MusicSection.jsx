@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { youtubePlaylist } from "../../constants";
-import "./MusicSection.css";
 
 // Tracks come from the public Google Drive folders (Bolly-Dawn, Bolly-Dusk,
 // Bolly-Dark). BPM and duration are unknown, so the UI shows placeholders.
@@ -153,6 +152,8 @@ const tracks = [
 
 const genres = ["All", ...new Set(tracks.map((t) => t.genre))];
 
+const PAGE_SIZE = 8;
+
 const waveHeights = [
   28, 45, 62, 38, 84, 96, 54, 70, 88, 42, 60, 92, 76, 48, 66, 98, 72, 52, 85,
   64, 40, 78, 94, 58, 46, 82, 68, 50, 90, 74, 44, 62, 86, 56, 70, 95, 60, 42,
@@ -217,6 +218,7 @@ function PlayPauseIcon({ playing, size }) {
 export default function MusicSection() {
   const [activeTrackId, setActiveTrackId] = useState(1);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [page, setPage] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [durationSec, setDurationSec] = useState(0);
@@ -235,6 +237,10 @@ export default function MusicSection() {
     activeFilter === "All"
       ? tracks
       : tracks.filter((t) => t.genre === activeFilter);
+  const totalPages = Math.max(1, Math.ceil(visibleTracks.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pagedTracks = visibleTracks.slice(pageStart, pageStart + PAGE_SIZE);
 
   const showToast = useCallback((text) => {
     setToast({ show: true, text });
@@ -340,12 +346,30 @@ export default function MusicSection() {
         ? "Download done"
         : "Download Track";
 
+
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const goToPage = (p) => setPage(Math.min(totalPages, Math.max(1, p)));
+
+  const eqBarClass = (anim) =>
+    `w-[2.5px] rounded-sm bg-gradient-to-b from-[#38bdf8] to-[#ff2e93] ${
+      isPlaying ? anim : "h-1"
+    }`;
+
+  const pageBtnBase =
+    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 font-inter text-xs font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
-    <section className="music-section" id="music-releases">
-      <div className="mu-section-header">
-        <div className="mu-title-group">
-          <div className="mu-title-row">
-            <span className="mu-title-icon" aria-hidden="true">
+    <section
+      className="relative mx-auto mt-10 mb-10 w-full max-w-[1152px] overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_12%_0%,rgba(132,72,255,0.14),transparent_36%),radial-gradient(circle_at_88%_14%,rgba(255,0,191,0.09),transparent_32%),radial-gradient(circle_at_50%_100%,rgba(56,189,248,0.06),transparent_45%),linear-gradient(180deg,rgba(24,14,48,0.42)_0%,rgba(11,8,22,0.85)_100%)] p-4 font-inter shadow-[0_24px_64px_rgba(0,0,0,0.55)] sm:p-6 md:px-8 md:py-10 lg:px-11"
+      id="music-releases"
+    >
+      <div className="mb-6 flex flex-col gap-4 md:mb-7 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <span
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(139,92,246,0.35)] bg-[rgba(139,92,246,0.14)] text-[#38bdf8]"
+              aria-hidden="true"
+            >
               <svg
                 width="16"
                 height="16"
@@ -360,17 +384,19 @@ export default function MusicSection() {
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </span>
-            <h2 className="mu-section-title">Music Releases</h2>
+            <h2 className="bg-[linear-gradient(90deg,#ff3ea5_0%,#a855f7_48%,#38bdf8_100%)] bg-clip-text font-syne text-2xl font-bold leading-[1.1] tracking-tight text-transparent sm:text-3xl">
+              Music Releases
+            </h2>
           </div>
-          <p className="mu-section-subtitle">
+          <p className="text-sm leading-normal text-[#a59bb6]">
             Browse the playlist, stream each track directly, and download
             high-quality DJ edits.
           </p>
         </div>
 
-        <div className="mu-header-actions">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div
-            className="mu-filter-pills"
+            className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-white/10 bg-[rgba(11,8,19,0.65)] p-1"
             role="tablist"
             aria-label="Filter releases by genre"
           >
@@ -378,15 +404,22 @@ export default function MusicSection() {
               <button
                 key={genre}
                 type="button"
-                className={`mu-filter-pill ${activeFilter === genre ? "active" : ""}`}
-                onClick={() => setActiveFilter(genre)}
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 font-inter text-xs font-medium transition-all duration-200 ${
+                  activeFilter === genre
+                    ? "bg-gradient-to-r from-[rgba(255,46,147,0.22)] to-[rgba(56,189,248,0.22)] text-white shadow-[inset_0_0_0_1px_rgba(168,85,247,0.45)]"
+                    : "bg-transparent text-[#a59bb6] hover:text-[#eeddee]"
+                }`}
+                onClick={() => {
+                  setActiveFilter(genre);
+                  setPage(1);
+                }}
               >
                 {genre}
               </button>
             ))}
           </div>
           <a
-            className="mu-open-playlist-btn"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[rgba(56,189,248,0.35)] bg-[rgba(56,189,248,0.06)] px-4 py-[9px] font-inter text-[11px] font-semibold uppercase tracking-[0.08em] text-[#eeddee] no-underline transition-all duration-200 hover:border-[#38bdf8] hover:bg-[rgba(56,189,248,0.14)] hover:shadow-[0_0_20px_rgba(56,189,248,0.2)]"
             href={youtubePlaylist.url}
             target="_blank"
             rel="noreferrer"
@@ -413,34 +446,40 @@ export default function MusicSection() {
         }}
       />
 
-      <div className={`mu-now-playing-card ${isPlaying ? "is-playing" : ""}`}>
-        <div className="mu-deck-left">
+      <div className="mb-5 grid grid-cols-1 items-center gap-4 rounded-2xl border border-[rgba(139,92,246,0.3)] bg-[linear-gradient(135deg,rgba(30,19,56,0.85)_0%,rgba(16,11,32,0.92)_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_32px_rgba(0,0,0,0.35)] sm:p-5 md:gap-6 lg:grid-cols-[auto_1fr_auto] lg:px-6">
+        <div className="flex min-w-0 items-center gap-4 lg:min-w-[240px]">
           <div
-            className="mu-deck-cover"
+            className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:h-16 sm:w-16"
             style={{ background: activeTrack.gradient }}
           >
-            <div className="mu-deck-cover-vinyl" />
+            <div
+              className={`flex h-[34px] w-[34px] items-center justify-center rounded-full border-2 border-white/65 bg-[rgba(11,8,19,0.55)] after:h-2 after:w-2 after:rounded-full after:bg-white after:content-[''] ${
+                isPlaying ? "animate-[spin_4s_linear_infinite]" : ""
+              }`}
+            />
           </div>
-          <div className="mu-deck-meta">
-            <span className="mu-deck-eyebrow">
-              <span className="mu-eq-bars" aria-hidden="true">
-                <span className="mu-eq-bar" />
-                <span className="mu-eq-bar" />
-                <span className="mu-eq-bar" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[#38bdf8]">
+              <span className="inline-flex h-[11px] items-end gap-0.5" aria-hidden="true">
+                <span className={eqBarClass("animate-eq-1")} />
+                <span className={eqBarClass("animate-eq-2")} />
+                <span className={eqBarClass("animate-eq-3")} />
               </span>
               <span>{isPlaying ? "NOW PLAYING" : "READY TO PLAY"}</span>
             </span>
-            <div className="mu-deck-title">{activeTrack.title}</div>
-            <div className="mu-deck-sub">
+            <div className="truncate font-syne text-base font-bold leading-tight text-white sm:text-lg">
+              {activeTrack.title}
+            </div>
+            <div className="truncate text-xs text-[#a59bb6]">
               {`${activeTrack.subtitle} · ${formatOf(activeTrack)}`}
             </div>
           </div>
         </div>
 
-        <div className="mu-deck-center">
-          <div className="mu-transport-row">
+        <div className="flex w-full min-w-0 flex-col gap-2.5">
+          <div className="flex items-center justify-center gap-3.5">
             <button
-              className="mu-icon-btn"
+              className="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#a59bb6] transition-all duration-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
               type="button"
               aria-label="Previous track"
               onClick={() =>
@@ -462,7 +501,7 @@ export default function MusicSection() {
               </svg>
             </button>
             <button
-              className="mu-play-main-btn"
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-none bg-[linear-gradient(135deg,#ff2e93_0%,#8b5cf6_55%,#38bdf8_100%)] text-white shadow-[0_0_24px_rgba(255,46,147,0.35)] transition-all duration-200 hover:scale-105 hover:shadow-[0_0_30px_rgba(56,189,248,0.45)]"
               type="button"
               aria-label="Play or pause"
               onClick={() => setIsPlaying((p) => !p)}
@@ -470,7 +509,7 @@ export default function MusicSection() {
               <PlayPauseIcon playing={isPlaying} size={18} />
             </button>
             <button
-              className="mu-icon-btn"
+              className="inline-flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#a59bb6] transition-all duration-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
               type="button"
               aria-label="Next track"
               onClick={() => selectTrack((activeIndex + 1) % tracks.length)}
@@ -491,30 +530,40 @@ export default function MusicSection() {
             </button>
           </div>
 
-          <div className="mu-scrubber-row">
-            <span className="mu-time-label">{formatTime(elapsedSec)}</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="min-w-[34px] text-[11px] tabular-nums text-[#a59bb6]">
+              {formatTime(elapsedSec)}
+            </span>
             <div
-              className="mu-waveform-scrubber"
+              className="relative flex h-7 flex-1 cursor-pointer select-none items-center gap-[2px] overflow-hidden sm:gap-[3px]"
               aria-label="Track progress"
               onClick={handleScrub}
             >
               {waveHeights.map((h, i) => (
                 <span
                   key={i}
-                  className={`mu-wave-bar ${i < playedBars ? "played" : ""}`}
+                  className={`flex-1 rounded-full transition-colors duration-150 ${
+                    i < playedBars
+                      ? "bg-[linear-gradient(180deg,#38bdf8_0%,#a855f7_55%,#ff2e93_100%)]"
+                      : "bg-white/[0.14]"
+                  }`}
                   style={{ height: `${Math.round((h / 100) * 26)}px` }}
                 />
               ))}
             </div>
-            <span className="mu-time-label end">
+            <span className="min-w-[34px] text-right text-[11px] tabular-nums text-[#a59bb6]">
               {durationSec ? formatTime(durationSec) : "--:--"}
             </span>
           </div>
         </div>
 
-        <div className="mu-deck-right">
+        <div className="flex items-center gap-2.5">
           <button
-            className={`mu-download-primary-btn ${activeDownload === "done" ? "saved" : ""}`}
+            className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border px-[18px] py-2.5 font-inter text-xs font-semibold tracking-[0.03em] text-white transition-all duration-200 hover:-translate-y-px disabled:cursor-progress disabled:opacity-70 lg:w-auto ${
+              activeDownload === "done"
+                ? "border-[rgba(52,211,153,0.55)] bg-[rgba(16,185,129,0.18)] text-[#6ee7b7]"
+                : "border-[rgba(255,46,147,0.45)] bg-gradient-to-r from-[rgba(255,46,147,0.2)] to-[rgba(139,92,246,0.22)] hover:border-[#ff2e93] hover:from-[rgba(255,46,147,0.35)] hover:to-[rgba(139,92,246,0.35)] hover:shadow-[0_0_22px_rgba(255,46,147,0.28)]"
+            }`}
             type="button"
             disabled={activeDownload === "downloading"}
             onClick={() => downloadTrack(activeTrack)}
@@ -525,27 +574,37 @@ export default function MusicSection() {
         </div>
       </div>
 
-      <div className="mu-playlist-list">
-        {visibleTracks.map((track, idx) => {
+      <div className="flex flex-col gap-2">
+        {pagedTracks.map((track, idx) => {
           const isCurrent = track.id === activeTrackId;
           const state = downloadState[track.id];
           return (
             <div
               key={track.id}
-              className={`mu-track-row ${isCurrent ? "active" : ""}`}
+              className={`grid cursor-pointer grid-cols-[28px_40px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all duration-200 sm:gap-4 sm:px-4 sm:py-3 md:grid-cols-[36px_44px_minmax(0,1.6fr)_110px_60px_60px_auto] ${
+                isCurrent
+                  ? "border-[rgba(56,189,248,0.38)] bg-[rgba(132,72,255,0.14)] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.18)]"
+                  : "border-white/[0.04] bg-white/[0.025] hover:border-[rgba(139,92,246,0.28)] hover:bg-[rgba(132,72,255,0.09)]"
+              }`}
               onClick={() => handleRowClick(track)}
             >
-              <div className="mu-track-index">
+              <div className="flex items-center justify-center text-[13px] font-semibold tabular-nums text-[#706684]">
                 {isCurrent ? (
-                  <span className="mu-track-play-badge">
+                  <span
+                    className={`inline-flex h-[30px] w-[30px] items-center justify-center rounded-full text-white ${
+                      isCurrent
+                        ? "bg-gradient-to-br from-[#ff2e93] to-[#38bdf8]"
+                        : "bg-white/[0.08]"
+                    }`}
+                  >
                     <PlayPauseIcon playing={isPlaying} size={11} />
                   </span>
                 ) : (
-                  <span>{String(idx + 1).padStart(2, "0")}</span>
+                  <span>{String(pageStart + idx + 1).padStart(2, "0")}</span>
                 )}
               </div>
               <div
-                className="mu-track-art"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/[0.12] md:h-11 md:w-11"
                 style={{ background: track.gradient }}
               >
                 <svg
@@ -560,18 +619,41 @@ export default function MusicSection() {
                   <circle cx="12" cy="12" r="2.5" />
                 </svg>
               </div>
-              <div className="mu-track-info">
-                <div className="mu-track-name">{track.title}</div>
-                <div className="mu-track-mix">{track.subtitle}</div>
+              <div className="flex min-w-0 flex-col gap-[3px]">
+                <div
+                  className={`truncate text-sm font-semibold ${
+                    isCurrent ? "text-white" : "text-[#eeddee]"
+                  }`}
+                >
+                  {track.title}
+                </div>
+                <div className="truncate text-xs text-[#a59bb6]">
+                  {track.subtitle}
+                </div>
               </div>
-              <span className="mu-genre-tag">{track.genre}</span>
-              <span className="mu-track-bpm">{formatOf(track)}</span>
-              <span className="mu-track-duration">
+              <span
+                className={`hidden w-fit items-center justify-center rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-[0.02em] md:inline-flex ${
+                  isCurrent
+                    ? "border-[rgba(56,189,248,0.35)] bg-[rgba(56,189,248,0.08)] text-[#38bdf8]"
+                    : "border-white/[0.09] bg-white/5 text-[#a59bb6]"
+                }`}
+              >
+                {track.genre}
+              </span>
+              <span className="hidden text-xs tabular-nums text-[#706684] md:block">
+                {formatOf(track)}
+              </span>
+              <span className="hidden text-right text-[13px] tabular-nums text-[#a59bb6] md:block">
                 {isCurrent && durationSec ? formatTime(durationSec) : "—"}
               </span>
               <button
-                className={`mu-row-download-btn ${state === "done" ? "downloaded" : ""}`}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-[7px] font-inter text-[11px] font-semibold transition-all duration-200 disabled:cursor-progress disabled:opacity-70 sm:px-[13px] ${
+                  state === "done"
+                    ? "border-[rgba(52,211,153,0.45)] bg-[rgba(16,185,129,0.14)] text-[#6ee7b7]"
+                    : "border-white/[0.12] bg-white/[0.04] text-[#eeddee] hover:border-[#38bdf8] hover:bg-[rgba(56,189,248,0.12)] hover:text-white"
+                }`}
                 type="button"
+                aria-label={`Download ${track.title}`}
                 disabled={state === "downloading"}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -594,7 +676,7 @@ export default function MusicSection() {
                 ) : (
                   <DownloadIcon />
                 )}
-                <span>
+                <span className="hidden sm:inline">
                   {state === "downloading"
                     ? "Downloading..."
                     : state === "done"
@@ -607,7 +689,51 @@ export default function MusicSection() {
         })}
       </div>
 
-      <div className={`mu-toast ${toast.show ? "show" : ""}`} role="status">
+      {totalPages > 1 && (
+        <nav
+          className="mt-5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+          aria-label="Music list pagination"
+        >
+          <button
+            type="button"
+            className={`${pageBtnBase} border-white/[0.12] bg-white/[0.04] text-[#eeddee] hover:border-[#38bdf8] hover:bg-[rgba(56,189,248,0.12)]`}
+            disabled={currentPage === 1}
+            onClick={() => goToPage(currentPage - 1)}
+          >
+            Prev
+          </button>
+          {pageNumbers.map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-current={p === currentPage ? "page" : undefined}
+              className={`${pageBtnBase} ${
+                p === currentPage
+                  ? "border-[rgba(168,85,247,0.45)] bg-gradient-to-r from-[rgba(255,46,147,0.22)] to-[rgba(56,189,248,0.22)] text-white"
+                  : "border-white/[0.12] bg-white/[0.04] text-[#a59bb6] hover:border-[#38bdf8] hover:text-white"
+              }`}
+              onClick={() => goToPage(p)}
+            >
+              {p}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`${pageBtnBase} border-white/[0.12] bg-white/[0.04] text-[#eeddee] hover:border-[#38bdf8] hover:bg-[rgba(56,189,248,0.12)]`}
+            disabled={currentPage === totalPages}
+            onClick={() => goToPage(currentPage + 1)}
+          >
+            Next
+          </button>
+        </nav>
+      )}
+
+      <div
+        className={`pointer-events-none fixed bottom-5 right-4 z-50 flex items-center gap-2 rounded-[10px] border border-[rgba(56,189,248,0.45)] bg-[rgba(18,13,34,0.95)] px-4 py-2.5 text-xs font-medium text-white shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-all duration-200 sm:right-6 ${
+          toast.show ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
+        }`}
+        role="status"
+      >
         <svg
           width="14"
           height="14"

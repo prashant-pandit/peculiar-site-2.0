@@ -153,7 +153,7 @@ export default function ReleasesSection() {
         <div>
           <h2 className="section-title flex flex-col items-center gap-2 text-center md:flex-row md:gap-3 md:text-left">
             <Disc3 size={30} className="text-primary" aria-hidden="true" />
-            Music Releases
+            Youtube Releases
           </h2>
           <p className="body-copy mt-4 max-w-2xl">
             Browse the playlist and play each track directly from here.

@@ -99,8 +99,9 @@ export const youtubePlaylist = {
 };
 
 export const navLinks = [
+  ["Music Releases", "#music-releases"],
   ["Media", "#media"],
-  ["Releases", "#releases"],
+  ["YouTube Releases", "#releases"],
   ["Experience", "#experience"],
   ["Bookings", "#booking"],
   ["Quick Links", "#footer"],
