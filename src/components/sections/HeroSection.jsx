@@ -54,7 +54,7 @@ export default function HeroSection() {
           <a href="#booking" className="btn-primary">
             Book for Event
           </a>
-          <a href="#releases" className="btn-outline">
+          <a href="#music-releases" className="btn-outline">
             <Play size={16} fill="currentColor" />
             Listen to Mixes
           </a>

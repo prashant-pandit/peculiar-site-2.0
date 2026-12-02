@@ -390,7 +390,7 @@ export default function MusicSection() {
           </div>
           <p className="text-sm leading-normal text-[#a59bb6]">
             Browse the playlist, stream each track directly, and download
-            high-quality DJ edits.
+            high-quality Bollytech Mashups.
           </p>
         </div>
 
@@ -418,7 +418,7 @@ export default function MusicSection() {
               </button>
             ))}
           </div>
-          <a
+          {/* <a
             className="inline-flex items-center justify-center gap-2 rounded-lg border border-[rgba(56,189,248,0.35)] bg-[rgba(56,189,248,0.06)] px-4 py-[9px] font-inter text-[11px] font-semibold uppercase tracking-[0.08em] text-[#eeddee] no-underline transition-all duration-200 hover:border-[#38bdf8] hover:bg-[rgba(56,189,248,0.14)] hover:shadow-[0_0_20px_rgba(56,189,248,0.2)]"
             href={youtubePlaylist.url}
             target="_blank"
@@ -428,7 +428,7 @@ export default function MusicSection() {
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
             OPEN PLAYLIST
-          </a>
+          </a> */}
         </div>
       </div>
 

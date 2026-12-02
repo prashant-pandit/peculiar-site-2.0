@@ -21,28 +21,24 @@ export default function IntroSection() {
         <div className="flex flex-col justify-center md:col-span-7 md:pl-12">
           <div className="mb-6 inline-flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-primary-container" />
-            <span className="label-caps text-primary">The Architect of Sound</span>
+            <span className="label-caps text-primary">Meet Peculiar Beats</span>
           </div>
           <h2 className="section-title flex w-full max-w-3xl flex-col items-center justify-center gap-2 text-center sm:flex-row sm:gap-3">
             <Mic2 size={30} className="text-primary" aria-hidden="true" />
-            INTRO
+            DJ for Weddings, Clubs & Live Events
           </h2>
           <p className="body-copy mt-6 max-w-2xl text-lg">
-            Peculiar Beats — the DJ who turns every event into a
-            full-blown vibe. Whether it&apos;s Bollywood hits, Techno grooves, or
-            Regional fire, I mix it all with a twist that keeps people locked to
-            the dancefloor. I&apos;ve rocked 600+ events across multiple states and
-            cities, and 100+ venues — from weddings and clubs to big concerts
-            with celeb DJs. My goal? Simple. Keep the floor packed, and the
-            energy unmatched.
+            Peculiar Beats creates unforgettable music experiences for weddings,
+            corporate events, clubs, festivals, and private celebrations. With
+            1,000+ events performed across 50+ cities and 100+ venues, every set
+            is shaped around the crowd, the occasion, and the energy in the room.
           </p>
           <p className="body-copy mt-5 max-w-2xl">
-            Weddings, club nights, house parties, or corporate shows — I&apos;ve done
-            it all, and I bring the vibe every time. From throwback Bollywood to
-            techno heaters and my signature Bollytech mashups, I build each set
-            to match the crowd, the mood, and the moment. No copy-paste
-            playlists here — just pure energy, emotion, and music that hits
-            where it should.
+            From Bollywood, regional hits, and commercial favorites to techno
+            and signature Bollytech mashups, Peculiar Beats brings 10+ genres
+            together with confident mixing and thoughtful music curation. The
+            result is a personal, high-energy soundtrack that gets guests
+            together and keeps the dance floor moving.
           </p>
         </div>
       </div>

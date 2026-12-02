@@ -83,14 +83,16 @@ export const partnerLogos = [
   ["Brand 2", "/images/partners/brand-2.jpg"],
   ["Brand 3", "/images/partners/brand-3.jpg"],
   ["Brand 4", "/images/partners/brand-4.jpg"],
-  ["Eventopia", "/images/partners/eventopia.png"],
+  ["Brand 5", "/images/partners/brand-5.jpg"],
+  ["Brand 6", "/images/partners/brand-6.jpg"], 
+  ["Brand 7", "/images/partners/brand-7.jpg"],
+  ["Brand 8", "/images/partners/brand-8.jpg"],
   ["Eventra", "/images/partners/eventra.png"],
   ["Fern Hotels", "/images/partners/Fern-Hotels.jpg"],
   ["House", "/images/partners/house.png"],
   ["Insomnia", "/images/partners/Insomnia-Logo.png"],
   ["Orchard", "/images/partners/orchard.jpg"],
   ["Sam", "/images/partners/sam.png"],
-  ["Topia", "/images/partners/topia.png"],
 ];
 
 export const youtubePlaylist = {
